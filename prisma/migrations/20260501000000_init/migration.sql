@@ -1,0 +1,9 @@
+CREATE TABLE "Item" (
+  "id" SERIAL PRIMARY KEY,
+  "sku" TEXT NOT NULL UNIQUE,
+  "name" TEXT NOT NULL,
+  "quantity" INTEGER NOT NULL DEFAULT 0,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt" TIMESTAMP(3) NOT NULL
+);
+CREATE INDEX "Item_name_idx" ON "Item"("name");

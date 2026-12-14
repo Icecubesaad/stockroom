@@ -1,0 +1,1 @@
+{"name":"stockroom","version":"1.0.0","private":true,"scripts":{"start":"node src/server.js","test":"node --test","db:deploy":"prisma migrate deploy","db:generate":"prisma generate"},"dependencies":{"@prisma/client":"6.5.0","express":"^4.21.2"},"devDependencies":{"prisma":"6.5.0","supertest":"^7.1.0"}}

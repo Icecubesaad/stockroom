@@ -1,0 +1,20 @@
+const {test, before, after} = require("node:test");
+const assert = require("node:assert/strict");
+const request = require("supertest");
+const {app, prisma} = require("../src/server");
+let itemId;
+before(async () => { await prisma.item.deleteMany(); });
+after(async () => { await prisma.item.deleteMany(); await prisma.$disconnect(); });
+test("inventory CRUD, filtering and stock protection", async () => {
+  assert.equal((await request(app).get("/health")).status, 200);
+  let res = await request(app).post("/items").send({sku:"DEMO-1",name:"Demo bolts",quantity:4});
+  assert.equal(res.status, 201); itemId = res.body.id;
+  assert.equal((await request(app).get("/items?search=bolts")).body.length, 1);
+  assert.equal((await request(app).post("/items").send({sku:"DEMO-1",name:"Duplicate"})).status, 409);
+  assert.equal((await request(app).patch("/items/" + itemId + "/adjust").send({delta:-5})).status, 409);
+  res = await request(app).patch("/items/" + itemId + "/adjust").send({delta:3});
+  assert.equal(res.body.quantity, 7);
+  assert.equal((await request(app).put("/items/" + itemId).send({name:"Updated bolts"})).body.name, "Updated bolts");
+  assert.equal((await request(app).delete("/items/" + itemId)).status, 204);
+  assert.equal((await request(app).get("/items/" + itemId)).status, 404);
+});
